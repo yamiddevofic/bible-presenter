@@ -1,52 +1,36 @@
-import React from "react";
-
 export default function Button({
   children,
   variant = "primary",
   size = "md",
-  onClick,
-  disabled,
+  type = "button",
   className = "",
-  theme = "light",
   ...props
 }) {
-  const isDark = theme === "dark";
-
   const baseStyles =
-    "rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
+    "inline-flex select-none items-center justify-center gap-2 rounded-xl font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-icc-blue/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 dark:focus-visible:ring-offset-slate-950";
 
   const variants = {
-    primary: isDark
-      ? "bg-icc-purple hover:bg-icc-purple/90 text-white focus:ring-icc-purple focus:ring-offset-gray-900"
-      : "bg-icc-blue hover:bg-icc-blue/90 text-white focus:ring-icc-blue focus:ring-offset-white shadow-sm",
-
-    secondary: isDark
-      ? "bg-icc-blue hover:bg-icc-blue/90 text-white focus:ring-icc-blue focus:ring-offset-gray-900"
-      : "bg-icc-purple hover:bg-icc-purple/90 text-white focus:ring-icc-purple focus:ring-offset-white shadow-sm",
-
-    outline: isDark
-      ? "border border-icc-blue hover:bg-icc-blue/20 text-gray-100 focus:ring-icc-blue focus:ring-offset-gray-900"
-      : "border border-icc-blue hover:bg-icc-blue/10 text-gray-700 focus:ring-icc-blue focus:ring-offset-white",
-
-    ghost: isDark
-      ? "hover:bg-icc-blue/20 text-gray-100 focus:ring-icc-blue focus:ring-offset-gray-900"
-      : "hover:bg-icc-blue/10 text-gray-700 focus:ring-icc-blue focus:ring-offset-white",
-
-    danger: isDark
-      ? "bg-icc-red hover:bg-icc-red/90 text-white focus:ring-icc-red focus:ring-offset-gray-900"
-      : "bg-icc-red hover:bg-icc-red/90 text-white focus:ring-icc-red focus:ring-offset-white shadow-sm",
+    primary:
+      "bg-icc-blue text-white shadow-sm shadow-icc-blue/25 hover:bg-icc-blue/90",
+    secondary:
+      "bg-icc-purple text-white shadow-sm shadow-icc-purple/25 hover:bg-icc-purple/90",
+    outline:
+      "border border-slate-200 bg-white/70 text-slate-700 hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800",
+    ghost:
+      "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white",
+    danger:
+      "bg-icc-red text-white shadow-sm shadow-icc-red/25 hover:bg-icc-red/90",
   };
 
   const sizes = {
-    sm: "px-3 py-1.5 text-xs",
-    md: "px-4 py-2 text-sm",
-    lg: "px-6 py-3 text-base",
+    sm: "h-8 px-3 text-xs",
+    md: "h-10 px-4 text-sm",
+    lg: "h-11 px-5 text-sm",
   };
 
   return (
     <button
-      onClick={onClick}
-      disabled={disabled}
+      type={type}
       className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
     >
@@ -54,4 +38,3 @@ export default function Button({
     </button>
   );
 }
-

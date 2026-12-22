@@ -1,27 +1,56 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { getChapterHtml, getChapterVerses } from "../api/bible";
 
 export default function useChapterContent(bibleId, chapterId) {
-  const [chapterHtml, setChapterHtml] = useState("");
-  const [verses, setVerses] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [state, setState] = useState({ key: "", data: null, error: null });
+  const key = bibleId && chapterId ? `${bibleId}::${chapterId}` : "";
 
   useEffect(() => {
-    if (!bibleId || !chapterId) return;
-    (async () => {
-      try {
-        setError(null); setLoading(true);
-        const [htmlRes, versesRes] = await Promise.all([
-          getChapterHtml(bibleId, chapterId),
-          getChapterVerses(bibleId, chapterId),
-        ]);
-        setChapterHtml(htmlRes?.data?.content || "");
-        setVerses(versesRes?.data || []);
-      } catch (e) { setError(e.message); }
-      finally { setLoading(false); }
-    })();
-  }, [bibleId, chapterId]);
+    if (!key) return undefined;
 
-  return { chapterHtml, verses, loading, error };
+    const controller = new AbortController();
+
+    Promise.all([
+      getChapterHtml(bibleId, chapterId, { signal: controller.signal }),
+      getChapterVerses(bibleId, chapterId, { signal: controller.signal }),
+    ])
+      .then(([htmlResponse, versesResponse]) => {
+        if (controller.signal.aborted) return;
+        setState({
+          key,
+          data: {
+            chapterHtml:
+              htmlResponse?.data?.content ?? htmlResponse?.content ?? "",
+            verses: Array.isArray(versesResponse?.data)
+              ? versesResponse.data
+              : [],
+          },
+          error: null,
+        });
+      })
+      .catch((error) => {
+        if (error?.name === "AbortError" || controller.signal.aborted) return;
+        setState({
+          key,
+          data: null,
+          error: error?.message || "No se pudo cargar el capítulo.",
+        });
+      });
+
+    return () => controller.abort();
+  }, [bibleId, chapterId, key]);
+
+  const current = state.key === key ? state : null;
+  const chapterHtml = current?.data?.chapterHtml ?? "";
+  const verses = Array.isArray(current?.data?.verses)
+    ? current.data.verses
+    : [];
+  const loading = Boolean(key) && !current;
+
+  return {
+    chapterHtml,
+    verses,
+    loading,
+    error: current?.error ?? null,
+  };
 }

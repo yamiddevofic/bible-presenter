@@ -1,22 +1,23 @@
-import React from "react";
+import { useId } from "react";
 
-export default function Input({ label, className = "", theme = "light", ...props }) {
-  const isDark = theme === "dark";
+export default function Input({ label, className = "", id, ...props }) {
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       {label && (
-        <label className={`block text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+        <label
+          htmlFor={inputId}
+          className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+        >
           {label}
         </label>
       )}
       <input
+        id={inputId}
+        className={`h-10 w-full rounded-xl border border-slate-200 bg-white/90 px-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-icc-blue focus:ring-2 focus:ring-icc-blue/20 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-icc-blue ${className}`}
         {...props}
-        className={`w-full px-3 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:border-transparent ${
-          isDark
-            ? "border-gray-600 bg-gray-800 text-gray-100 placeholder:text-gray-500 focus:ring-icc-blue"
-            : "border-gray-300 bg-white text-gray-900 placeholder:text-gray-400 focus:ring-icc-blue shadow-sm"
-        } ${className}`}
       />
     </div>
   );

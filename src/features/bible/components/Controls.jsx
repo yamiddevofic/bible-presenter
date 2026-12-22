@@ -1,53 +1,117 @@
-import React from "react";
-import Card from "../../../components/ui/Card";
-import Select from "../../../components/ui/Select";
-import Input from "../../../components/ui/Input";
+import { Search, X } from "lucide-react";
 import Button from "../../../components/ui/Button";
+import Card from "../../../components/ui/Card";
+import Input from "../../../components/ui/Input";
+import Select from "../../../components/ui/Select";
 import Spinner from "../../../components/ui/Spinner";
-import { Search } from "lucide-react";
 
 export default function Controls({
-  bibles, bibleId, setBibleId,
-  books, bookId, setBookId,
-  search: { query, setQuery, searching, doSearch },
-  theme = "light"
+  bibles,
+  bibleId,
+  onBibleChange,
+  books,
+  bookId,
+  onBookChange,
+  query,
+  onQueryChange,
+  onSearch,
+  onClearSearch,
+  searching,
+  hasActiveSearch,
+  loadingBibles,
+  loadingBooks,
 }) {
   return (
-    <Card className="p-6 mb-6" theme={theme}>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-        <Select label="Versión" value={bibleId} onChange={(e) => setBibleId(e.target.value)} theme={theme}>
-          <option value="" disabled>Selecciona versión...</option>
-          {bibles.map(b => (
-            <option key={b.id} value={b.id}>{b.name} ({b.abbreviationLocal || b.abbreviation})</option>
-          ))}
-        </Select>
+    <Card as="section" className="animate-fade-in p-4 sm:p-5">
+      <form
+        onSubmit={onSearch}
+        className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 xl:grid-cols-12"
+      >
+        <div className="xl:col-span-3">
+          <Select
+            label="Versión"
+            value={bibleId}
+            onChange={(event) => onBibleChange(event.target.value)}
+            disabled={loadingBibles || bibles.length === 0}
+          >
+            {bibles.length === 0 && (
+              <option value="">
+                {loadingBibles ? "Cargando versiones..." : "Sin versiones"}
+              </option>
+            )}
+            {bibles.map((bible) => (
+              <option key={bible.id} value={bible.id}>
+                {bible.name}
+                {bible.abbreviation ? ` (${bible.abbreviation})` : ""}
+              </option>
+            ))}
+          </Select>
+        </div>
 
-        <Select label="Libro" value={bookId} onChange={(e) => setBookId(e.target.value)} disabled={!bibleId} theme={theme}>
-          <option value="" disabled>Selecciona libro...</option>
-          {books.map(bk => (<option key={bk.id} value={bk.id}>{bk.name}</option>))}
-        </Select>
-      </div>
+        <div className="xl:col-span-3">
+          <Select
+            label="Libro"
+            value={bookId}
+            onChange={(event) => onBookChange(event.target.value)}
+            disabled={loadingBooks || books.length === 0}
+          >
+            {books.length === 0 && (
+              <option value="">
+                {loadingBooks ? "Cargando libros..." : "Sin libros"}
+              </option>
+            )}
+            {books.map((book) => (
+              <option key={book.id} value={book.id}>
+                {book.name}
+              </option>
+            ))}
+          </Select>
+        </div>
 
-      <div className="flex gap-2">
-        <Input
-          placeholder="Buscar versículos..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="flex-1"
-          onKeyDown={(e) => e.key === 'Enter' && doSearch(e)}
-          theme={theme}
-        />
-        <Button onClick={doSearch} disabled={searching} theme={theme} className="flex items-center gap-2 cursor-pointer">
-          {searching ? (
-            <Spinner />
-          ) : (
-            <>
-              <Search className="w-4 h-4 mr-1" />
-              Buscar
-            </>
+        <div className="flex min-w-0 items-end gap-2 xl:col-span-6">
+          <div className="min-w-0 flex-1">
+            <Input
+              label="Buscar pasaje o palabra"
+              type="search"
+              value={query}
+              onChange={(event) => onQueryChange(event.target.value)}
+              placeholder="Ej. Juan 3:16 o amor"
+              autoComplete="off"
+              spellCheck={false}
+              disabled={!bibleId}
+            />
+          </div>
+
+          {hasActiveSearch && (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={onClearSearch}
+              aria-label="Limpiar búsqueda"
+              title="Limpiar búsqueda"
+              className="shrink-0 px-3"
+            >
+              <X className="h-4 w-4" />
+              <span className="hidden sm:inline">Limpiar</span>
+            </Button>
           )}
-        </Button>
-      </div>
+
+          <Button
+            type="submit"
+            disabled={searching || !bibleId || !query.trim()}
+            className="shrink-0"
+          >
+            {searching ? (
+              <Spinner className="h-4 w-4" label="Buscando" />
+            ) : (
+              <Search className="h-4 w-4" />
+            )}
+            <span className="hidden sm:inline">
+              {searching ? "Buscando..." : "Buscar"}
+            </span>
+          </Button>
+        </div>
+      </form>
     </Card>
   );
 }

@@ -1,15 +1,15 @@
-import React from "react";
-
-export default function Card({ children, className = "", theme = "light" }) {
-  const baseStyles = "rounded-xl border transition-colors duration-200 ";
-  const themeStyles = 
-    theme === "dark" 
-      ? "bg-gray-900 border-gray-700 text-gray-100" 
-      : "bg-white border-gray-200 text-gray-800 shadow-sm";
-
+export default function Card({
+  as: Component = "div",
+  children,
+  className = "",
+  ...props
+}) {
   return (
-    <div className={`${baseStyles} ${themeStyles} ${className}`}>
+    <Component
+      className={`rounded-2xl border border-slate-200/80 bg-white/85 shadow-sm shadow-slate-900/5 backdrop-blur-sm transition-colors dark:border-slate-800 dark:bg-slate-900/75 dark:shadow-black/20 ${className}`}
+      {...props}
+    >
       {children}
-    </div>
+    </Component>
   );
 }
