@@ -14,7 +14,7 @@ function sortBibles(list) {
 
 export default function useBibles(langFilter = "all") {
   const [state, setState] = useState({ data: null, error: null });
-  const [selectedBibleId, setBibleId] = useState("");
+  const [selectedBibleId, setSelectedBibleId] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -64,7 +64,7 @@ export default function useBibles(langFilter = "all") {
   return {
     bibles,
     bibleId,
-    setBibleId: setSelectedBibleId,
+    setSelectedBibleId,
     loading,
     error: state.error,
   };

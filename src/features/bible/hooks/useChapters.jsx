@@ -3,7 +3,7 @@ import { getChapters } from "../api/bible";
 
 export default function useChapters(bibleId, bookId) {
   const [state, setState] = useState({ key: "", data: null, error: null });
-  const [selectedChapterId, setChapterId] = useState("");
+  const [selectedChapterId, setSelectedChapterId] = useState("");
   const key = bibleId && bookId ? `${bibleId}::${bookId}` : "";
 
   useEffect(() => {
@@ -45,7 +45,7 @@ export default function useChapters(bibleId, bookId) {
   return {
     chapters,
     chapterId,
-    setChapterId: setSelectedChapterId,
+    setSelectedChapterId,
     loading,
     error: current?.error ?? null,
   };
